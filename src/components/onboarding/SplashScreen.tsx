@@ -5,8 +5,19 @@ interface SplashScreenProps {
   onFinish: () => void
 }
 
+const ONBOARDING_PRELOAD_IMAGES = [
+  '/images/onboarding-1.webp',
+  '/images/onboarding-2.webp',
+  '/images/onboarding-3.webp',
+]
+
 export function SplashScreen({ onFinish }: SplashScreenProps) {
   useEffect(() => {
+    ONBOARDING_PRELOAD_IMAGES.forEach((src) => {
+      const img = new window.Image()
+      img.src = src
+      void img.decode().catch(() => {})
+    })
     const timer = setTimeout(onFinish, 1600)
     return () => clearTimeout(timer)
   }, [onFinish])

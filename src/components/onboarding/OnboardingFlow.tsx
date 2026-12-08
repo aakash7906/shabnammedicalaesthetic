@@ -11,19 +11,19 @@ const SLIDES = [
   {
     id: 'beauty',
     title: 'Embrace Your Natural Beauty',
-    image: '/images/onboarding-1.jpg',
+    image: '/images/onboarding-1.webp',
     imagePosition: 'object-center',
   },
   {
     id: 'precision',
     title: 'Zero Guesswork. Safe Results.',
-    image: '/images/onboarding-2.jpg',
+    image: '/images/onboarding-2.webp',
     imagePosition: 'object-[46%_center]',
   },
   {
     id: 'booking',
     title: 'Effortless Online Scheduling',
-    image: '/images/onboarding-3.jpg',
+    image: '/images/onboarding-3.webp',
     imagePosition: 'object-[62%_center]',
   },
 ]
@@ -48,6 +48,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       <img
         src={slide.image}
         alt={slide.title}
+        loading="eager"
+        decoding="async"
+        fetchPriority="high"
         className={cn(
           'absolute inset-0 h-full w-full object-cover transition-all duration-500',
           slide.imagePosition,

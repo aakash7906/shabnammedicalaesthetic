@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Calendar, Home, ScanFace, ShoppingBag, Sparkles } from 'lucide-react'
+import { Calendar, Home, LayoutGrid, ScanFace, ShoppingBag } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { cn } from '@/lib/utils'
 
@@ -18,7 +18,7 @@ export function MobileBottomBar() {
     {
       label: t('Services', 'Services'),
       to: '/services',
-      icon: Sparkles,
+      icon: LayoutGrid,
       isActive: pathname.startsWith('/services'),
       isScanner: false,
     },
