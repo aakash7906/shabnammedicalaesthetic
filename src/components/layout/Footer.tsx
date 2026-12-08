@@ -15,9 +15,9 @@ export function Footer() {
           <div className="space-y-4">
             <Link to="/" className="inline-flex items-center gap-2.5">
               <img
-                src="/images/logo.png"
+                src="/images/shabnam-logo.jpg"
                 alt={CLINIC_INFO.name}
-                className="h-10 w-10 rounded-lg object-contain"
+                className="h-10 w-10 rounded-full border border-border object-cover"
               />
               <div>
                 <p className="font-serif text-lg font-semibold leading-tight">

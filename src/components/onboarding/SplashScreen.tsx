@@ -16,11 +16,11 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
       <div />
 
       <div className="flex flex-col items-center text-center space-y-5">
-        <div className="flex h-24 w-24 items-center justify-center rounded-3xl border border-border bg-card p-3 shadow-md">
+        <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-border bg-card p-1.5 shadow-md">
           <img
-            src="/images/logo.png"
+            src="/images/shabnam-logo.jpg"
             alt={CLINIC_INFO.name}
-            className="h-full w-full object-contain"
+            className="h-full w-full rounded-full object-cover"
           />
         </div>
 

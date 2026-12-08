@@ -5,16 +5,18 @@ import { useLanguage } from '@/context/LanguageContext'
 import { CLINIC_INFO, SERVICES } from '@/data/clinicData'
 import { cn } from '@/lib/utils'
 
-const TOP_LEVEL_MOBILE_ROUTES = ['/', '/services', '/book', '/menu']
+const TOP_LEVEL_MOBILE_ROUTES = ['/', '/services', '/scan', '/shop', '/book']
 
 export function Navbar() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const { lang, setLang, t } = useLanguage()
+  const { t } = useLanguage()
 
   const NAV_LINKS = [
     { label: t('Home', 'Accueil'), to: '/' },
     { label: t('Services', 'Services'), to: '/services' },
+    { label: t('Face Scan', 'Scanner'), to: '/scan' },
+    { label: t('Shop', 'Boutique'), to: '/shop' },
     { label: t('Skincare', 'Soins'), to: '/skincare' },
     { label: t('Gallery', 'Galerie'), to: '/gallery' },
     { label: t('About', 'À propos'), to: '/about' },
@@ -87,11 +89,11 @@ export function Navbar() {
             isTopLevelMobile ? 'flex' : 'hidden md:flex',
           )}
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-inverted p-1.5 shadow-xs sm:h-10 sm:w-10">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-card shadow-xs sm:h-10 sm:w-10">
             <img
-              src="/images/logo.png"
+              src="/images/shabnam-logo.jpg"
               alt={CLINIC_INFO.name}
-              className="h-full w-full object-contain"
+              className="h-full w-full object-cover"
             />
           </div>
           <div className="flex flex-col">
@@ -125,30 +127,8 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Right Actions: EN/FR Toggle + Profile Icon + Desktop Book CTA */}
+        {/* Right Actions: Profile Icon + Desktop Book CTA */}
         <div className="flex items-center gap-2">
-          <div
-            className="inline-flex items-center rounded-full border border-border bg-card p-0.5 text-[11px] font-semibold"
-            role="group"
-            aria-label="Language switcher"
-          >
-            {(['en', 'fr'] as const).map((code) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => setLang(code)}
-                className={cn(
-                  'rounded-full px-2 py-1 uppercase transition-colors cursor-pointer',
-                  lang === code
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {code}
-              </button>
-            ))}
-          </div>
-
           <Link
             to="/profile"
             aria-label={t('User Profile', 'Profil Utilisateur')}

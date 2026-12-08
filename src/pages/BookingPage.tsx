@@ -7,7 +7,6 @@ import {
   Check,
   CheckCircle2,
   Clock,
-  Heart,
   MapPin,
   Sparkles,
   User,
@@ -18,6 +17,13 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useLanguage } from '@/context/LanguageContext'
 import {
@@ -26,6 +32,7 @@ import {
   SERVICES,
   TIME_SLOTS,
 } from '@/data/clinicData'
+import { SKIN_CONCERNS } from '@/data/concerns'
 import { cn } from '@/lib/utils'
 import type { BookingState, ServiceCategory } from '@/types/clinic'
 
@@ -71,21 +78,23 @@ export function BookingPage() {
     { id: 4, title: t('Review & Confirm', 'Vérifier et Confirmer') },
   ]
 
-  const initialServiceSlug = searchParams.get('service') || SERVICES[0].slug
+  const initialServiceSlug = searchParams.get('service') || ''
   const matchedInitialService =
-    SERVICES.find((s) => s.slug === initialServiceSlug) ?? SERVICES[0]
-  const initialOptionId =
-    searchParams.get('option') || matchedInitialService.options[0]?.id || ''
+    SERVICES.find((s) => s.slug === initialServiceSlug) ?? null
+  const initialOptionId = matchedInitialService
+    ? searchParams.get('option') || matchedInitialService.options[0]?.id || ''
+    : ''
 
   const availableDates = useMemo(() => getUpcomingClinicDates(), [])
 
   const [step, setStep] = useState(1)
   const [categoryFilter, setCategoryFilter] = useState<string>('All')
+  const [concernFilter, setConcernFilter] = useState<string>('all')
   const [acceptedPolicy, setAcceptedPolicy] = useState(true)
   const [confirmationRef, setConfirmationRef] = useState<string | null>(null)
 
   const [booking, setBooking] = useState<BookingState>({
-    serviceSlug: matchedInitialService.slug,
+    serviceSlug: matchedInitialService?.slug ?? '',
     optionId: initialOptionId,
     consultationType: 'consultation',
     date: availableDates[0]?.value ?? '',
@@ -100,20 +109,30 @@ export function BookingPage() {
   })
 
   const selectedService =
-    SERVICES.find((s) => s.slug === booking.serviceSlug) ?? SERVICES[0]
-  const selectedOption =
-    selectedService.options.find((o) => o.id === booking.optionId) ??
-    selectedService.options[0]
+    SERVICES.find((s) => s.slug === booking.serviceSlug) ?? null
+  const selectedOption = selectedService
+    ? (selectedService.options.find((o) => o.id === booking.optionId) ??
+      selectedService.options[0])
+    : undefined
   const selectedPractitioner =
     PRACTITIONERS.find((p) => p.id === booking.practitioner) ?? PRACTITIONERS[0]
   const selectedDateObj = availableDates.find((d) => d.value === booking.date)
 
-  const quickSavedServices = SERVICES.filter((s) => QUICK_SAVED_SLUGS.includes(s.slug))
+  const activeConcernObj =
+    concernFilter === 'all' || concernFilter === 'saved'
+      ? undefined
+      : SKIN_CONCERNS.find((c) => c.id === concernFilter)
 
   const filteredServices = useMemo(() => {
-    if (categoryFilter === 'All') return SERVICES
-    return SERVICES.filter((s) => s.category === categoryFilter)
-  }, [categoryFilter])
+    return SERVICES.filter((svc) => {
+      const matchesCategory = categoryFilter === 'All' || svc.category === categoryFilter
+      const matchesConcern =
+        concernFilter === 'saved'
+          ? QUICK_SAVED_SLUGS.includes(svc.slug)
+          : !activeConcernObj || activeConcernObj.serviceSlugs.includes(svc.slug)
+      return matchesCategory && matchesConcern
+    })
+  }, [categoryFilter, concernFilter, activeConcernObj])
 
   function selectService(slug: string) {
     const svc = SERVICES.find((s) => s.slug === slug) ?? SERVICES[0]
@@ -172,7 +191,7 @@ export function BookingPage() {
               <div className="flex justify-between gap-4">
                 <span className="text-muted-foreground">{t('Treatment', 'Traitement')}</span>
                 <span className="font-semibold text-right text-foreground">
-                  {selectedService.name}
+                  {selectedService?.name}
                 </span>
               </div>
               {selectedOption && (
@@ -231,7 +250,6 @@ export function BookingPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-4 pb-36 sm:px-6 sm:py-10 md:pb-12 lg:px-8">
       <SectionHeader
-        eyebrow={t('Online Scheduling', 'Prise de Rendez-vous')}
         title={t('Book Your Consultation', 'Réservez Votre Consultation')}
         subtitle={t(
           'Select your treatment, preferred date, and contact details in four simple steps.',
@@ -267,57 +285,43 @@ export function BookingPage() {
           {step === 1 && (
             <Card>
               <CardContent className="space-y-6 p-5 sm:p-6">
-                {/* Quick Saved Treatments Strip */}
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
-                      <Heart className="h-3.5 w-3.5 fill-primary" />
-                      {t('Quick Pick: Saved Treatments', 'Sélection Rapide : Favoris')}
-                    </span>
-                  </div>
-                  <div className="flex gap-2 overflow-x-auto pb-1">
-                    {quickSavedServices.map((svc) => {
-                      const isSelected = svc.slug === booking.serviceSlug
-                      return (
-                        <button
-                          key={svc.id}
-                          type="button"
-                          onClick={() => selectService(svc.slug)}
-                          className={cn(
-                            'inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
-                            isSelected
-                              ? 'border-primary bg-accent text-accent-foreground'
-                              : 'border-border bg-background text-foreground hover:bg-secondary',
-                          )}
-                        >
-                          <span>{svc.shortName}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                {/* Category Filter */}
-                <div className="space-y-2 border-t border-border pt-5">
+                {/* Topic / Concern & Category Dropdowns */}
+                <div className="space-y-3">
                   <Label className="text-sm font-semibold">
-                    {t('All Treatments by Category', 'Tous les Traitements par Catégorie')}
+                    {t('Filter Treatments', 'Filtrer les Traitements')}
                   </Label>
-                  <div className="flex flex-wrap gap-2">
-                    {CATEGORIES.map((cat) => (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setCategoryFilter(cat)}
-                        className={cn(
-                          'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
-                          categoryFilter === cat
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-border bg-background text-foreground hover:bg-secondary',
-                        )}
-                      >
-                        {cat}
-                      </button>
-                    ))}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Select value={concernFilter} onValueChange={setConcernFilter}>
+                      <SelectTrigger aria-label={t('Skin Concern', 'Objectif')} className="h-9 rounded-md text-xs">
+                        <SelectValue placeholder={t('All Concerns', 'Tous objectifs')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">
+                          {t('All Concerns & Topics', 'Tous objectifs & sujets')}
+                        </SelectItem>
+                        <SelectItem value="saved">
+                          {t('Quick Pick: Saved Treatments', 'Sélection Rapide : Favoris')}
+                        </SelectItem>
+                        {SKIN_CONCERNS.map((concern) => (
+                          <SelectItem key={concern.id} value={concern.id}>
+                            {lang === 'fr' ? concern.labelFr : concern.labelEn}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+
+                    <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                      <SelectTrigger aria-label={t('Category', 'Catégorie')} className="h-9 rounded-md text-xs">
+                        <SelectValue placeholder={t('All Categories', 'Toutes catégories')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CATEGORIES.map((cat) => (
+                          <SelectItem key={cat} value={cat}>
+                            {cat === 'All' ? t('All Categories', 'Toutes catégories') : cat}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
@@ -357,7 +361,7 @@ export function BookingPage() {
                 </div>
 
                 {/* Specific Option / Focus Area */}
-                {selectedService.options.length > 0 && (
+                {selectedService && selectedService.options.length > 0 && (
                   <div className="space-y-3 border-t border-border pt-5">
                     <Label className="text-sm font-semibold">
                       {t('Specific Area / Option for', 'Zone ciblée pour')} {selectedService.shortName}
@@ -672,7 +676,7 @@ export function BookingPage() {
                   <div className="flex justify-between gap-4">
                     <span className="text-muted-foreground">{t('Treatment', 'Traitement')}</span>
                     <span className="font-semibold text-foreground text-right">
-                      {selectedService.name}
+                      {selectedService?.name}
                     </span>
                   </div>
                   {selectedOption && (
@@ -743,7 +747,11 @@ export function BookingPage() {
             )}
 
             {step < 4 ? (
-              <Button type="button" onClick={handleNext}>
+              <Button
+                type="button"
+                onClick={handleNext}
+                disabled={step === 1 && !selectedService}
+              >
                 {t('Continue', 'Continuer')}
                 <ArrowRight className="h-4 w-4" />
               </Button>
@@ -767,27 +775,38 @@ export function BookingPage() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-3">
-                <img
-                  src={selectedService.image}
-                  alt={selectedService.name}
-                  className="h-14 w-14 rounded-xl object-cover shrink-0"
-                />
-                <div className="min-w-0">
-                  <p className="font-serif text-lg font-semibold text-card-foreground truncate">
-                    {selectedService.name}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {selectedOption?.label ?? selectedService.category}
-                  </p>
+              {selectedService ? (
+                <div className="flex items-center gap-3">
+                  <img
+                    src={selectedService.image}
+                    alt={selectedService.name}
+                    className="h-14 w-14 rounded-xl object-cover shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-serif text-lg font-semibold text-card-foreground truncate">
+                      {selectedService.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {selectedOption?.label ?? selectedService.category}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-border bg-secondary/40 p-3.5 text-xs text-muted-foreground">
+                  {t(
+                    'Select a treatment on the left to see your appointment summary.',
+                    'Sélectionnez un traitement à gauche pour voir le résumé.',
+                  )}
+                </div>
+              )}
 
               <div className="space-y-2.5 border-t border-border pt-4 text-xs text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
-                  <span>{selectedOption?.duration || selectedService.duration}</span>
-                </div>
+                {selectedService && (
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <span>{selectedOption?.duration || selectedService.duration}</span>
+                  </div>
+                )}
                 {selectedDateObj && (
                   <div className="flex items-center gap-2">
                     <Calendar className="h-3.5 w-3.5 text-primary shrink-0" />
@@ -817,16 +836,26 @@ export function BookingPage() {
           ) : (
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-foreground">
-                {selectedService.shortName}
+                {selectedService
+                  ? selectedService.shortName
+                  : t('Select a treatment', 'Choisir un traitement')}
               </p>
               <p className="truncate text-[11px] text-muted-foreground">
-                {selectedOption?.duration || selectedService.duration}
+                {selectedService
+                  ? selectedOption?.duration || selectedService.duration
+                  : t('Tap any service above', 'Touchez un service ci-dessus')}
               </p>
             </div>
           )}
 
           {step < 4 ? (
-            <Button type="button" size="sm" onClick={handleNext} className="shrink-0">
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleNext}
+              disabled={step === 1 && !selectedService}
+              className="shrink-0"
+            >
               {t('Continue', 'Continuer')}
               <ArrowRight className="h-4 w-4" />
             </Button>

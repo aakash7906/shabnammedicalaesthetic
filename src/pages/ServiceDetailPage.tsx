@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
-  ArrowLeft,
   Calendar,
   Check,
   Clock,
@@ -58,22 +57,8 @@ export function ServiceDetailPage() {
 
   return (
     <div className="pb-16">
-      {/* Breadcrumb */}
-      <div className="border-b border-border bg-secondary/30">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-          <Link
-            to="/services"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            All Services
-          </Link>
-          <Badge variant="accent">{service.category}</Badge>
-        </div>
-      </div>
-
       {/* Main Content */}
-      <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 lg:pt-12">
+      <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8 lg:px-8 lg:pt-12">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Visual & Clinical Info */}
           <div className="space-y-8 lg:col-span-7">

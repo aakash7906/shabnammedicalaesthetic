@@ -95,7 +95,7 @@ export function ServicesPage() {
       <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="grid grid-cols-2 gap-2.5 lg:w-[440px] lg:shrink-0">
           <Select value={selectedConcern} onValueChange={handleConcernChange}>
-            <SelectTrigger aria-label={t('Skin Concern', 'Objectif')}>
+            <SelectTrigger aria-label={t('Skin Concern', 'Objectif')} className="h-9 rounded-md text-xs">
               <SelectValue placeholder={t('All Concerns', 'Tous objectifs')} />
             </SelectTrigger>
             <SelectContent>
@@ -109,7 +109,7 @@ export function ServicesPage() {
           </Select>
 
           <Select value={selectedCategory} onValueChange={handleCategoryChange}>
-            <SelectTrigger aria-label={t('Category', 'Catégorie')}>
+            <SelectTrigger aria-label={t('Category', 'Catégorie')} className="h-9 rounded-md text-xs">
               <SelectValue placeholder={t('All Categories', 'Toutes catégories')} />
             </SelectTrigger>
             <SelectContent>
@@ -129,7 +129,7 @@ export function ServicesPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('Search treatments or concerns...', 'Rechercher un soin...')}
-            className="pl-10 pr-9"
+            className="h-9 rounded-md pl-10 pr-9 text-xs"
             aria-label="Search treatments"
           />
           {query && (

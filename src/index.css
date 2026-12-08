@@ -37,10 +37,13 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
+  --radius-control: var(--control-radius);
 }
 
 :root {
   --radius: 0.75rem;
+  --control-height: 2.25rem;
+  --control-radius: calc(var(--radius) - 2px);
 
   /* Core Surfaces */
   --background: #fcfbf9;
@@ -116,4 +119,25 @@
   h3 {
     @apply tracking-tight;
   }
+}
+
+@keyframes scan-sweep {
+  0% {
+    top: 8%;
+    opacity: 0.2;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 90%;
+    opacity: 0.2;
+  }
+}
+
+.animate-scan-sweep {
+  animation: scan-sweep 1.8s ease-in-out infinite alternate;
 }

@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Clock } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import type { Service } from '@/types/clinic'
 
 interface ServiceCardProps {
@@ -11,8 +10,12 @@ interface ServiceCardProps {
 
 export function ServiceCard({ service }: ServiceCardProps) {
   return (
-    <Card className="group flex flex-col overflow-hidden hover:border-primary/40 hover:shadow-md">
-      <Link to={`/services/${service.slug}`} className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+    <article className="group flex flex-col">
+      {/* Standalone Image Card */}
+      <Link
+        to={`/services/${service.slug}`}
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border bg-muted shadow-xs transition-all duration-300 group-hover:border-primary/40 group-hover:shadow-md"
+      >
         <img
           src={service.image}
           alt={service.name}
@@ -26,7 +29,8 @@ export function ServiceCard({ service }: ServiceCardProps) {
         </div>
       </Link>
 
-      <CardHeader className="pb-2">
+      {/* Content Outside the Card */}
+      <div className="flex flex-1 flex-col pt-3.5">
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <Clock className="h-3.5 w-3.5 text-primary" />
@@ -34,28 +38,27 @@ export function ServiceCard({ service }: ServiceCardProps) {
           </span>
           <span>{service.downtime.split('(')[0].trim()}</span>
         </div>
-        <CardTitle className="pt-1 font-serif text-xl font-semibold group-hover:text-primary transition-colors">
-          <Link to={`/services/${service.slug}`}>{service.name}</Link>
-        </CardTitle>
-      </CardHeader>
 
-      <CardContent className="flex-1 pb-4">
-        <p className="text-sm leading-relaxed text-muted-foreground line-clamp-2">
+        <h3 className="mt-1.5 font-serif text-xl font-semibold text-foreground transition-colors group-hover:text-primary">
+          <Link to={`/services/${service.slug}`}>{service.name}</Link>
+        </h3>
+
+        <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-2">
           {service.tagline}
         </p>
-      </CardContent>
 
-      <CardFooter className="gap-2.5 border-t border-border/60 pt-4">
-        <Button asChild variant="outline" size="sm" className="flex-1">
-          <Link to={`/services/${service.slug}`}>
-            Details
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </Button>
-        <Button asChild size="sm" className="flex-1">
-          <Link to={`/book?service=${service.slug}`}>Book Now</Link>
-        </Button>
-      </CardFooter>
-    </Card>
+        <div className="mt-4 flex items-center gap-2.5">
+          <Button asChild variant="outline" size="sm" className="flex-1">
+            <Link to={`/services/${service.slug}`}>
+              Details
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
+          <Button asChild size="sm" className="flex-1">
+            <Link to={`/book?service=${service.slug}`}>Book Now</Link>
+          </Button>
+        </div>
+      </div>
+    </article>
   )
 }

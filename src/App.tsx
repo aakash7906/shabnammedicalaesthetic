@@ -4,12 +4,13 @@ import { LanguageProvider } from '@/context/LanguageContext'
 import { AboutPage } from '@/pages/AboutPage'
 import { BookingPage } from '@/pages/BookingPage'
 import { ContactPage } from '@/pages/ContactPage'
+import { FaceScanPage } from '@/pages/FaceScanPage'
 import { GalleryPage } from '@/pages/GalleryPage'
 import { HomePage } from '@/pages/HomePage'
-import { MenuPage } from '@/pages/MenuPage'
 import { ProfilePage } from '@/pages/ProfilePage'
 import { ServiceDetailPage } from '@/pages/ServiceDetailPage'
 import { ServicesPage } from '@/pages/ServicesPage'
+import { ShopPage } from '@/pages/ShopPage'
 import { SkincarePage } from '@/pages/SkincarePage'
 
 export function App() {
@@ -22,11 +23,13 @@ export function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/services/:slug" element={<ServiceDetailPage />} />
+            <Route path="/scan" element={<FaceScanPage />} />
+            <Route path="/shop" element={<ShopPage />} />
             <Route path="/skincare" element={<SkincarePage />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/book" element={<BookingPage />} />
             <Route path="/contact" element={<ContactPage />} />
-            <Route path="/menu" element={<MenuPage />} />
+            <Route path="/menu" element={<Navigate to="/profile" replace />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

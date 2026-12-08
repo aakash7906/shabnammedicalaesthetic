@@ -37,7 +37,7 @@ export function HomePage() {
   }, [activeConcern])
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-7 px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-4 sm:gap-7 sm:px-6 sm:py-8 lg:px-8">
       {/* 1. Top Greeting & Quick Search Row */}
       <section className="flex items-center justify-between gap-4">
         <div>
@@ -68,9 +68,9 @@ export function HomePage() {
       </section>
 
       {/* 2. Headline + Featured Skin Check / Clinic Card */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-center">
-        <div className="space-y-4 lg:col-span-5">
-          <h1 className="font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
+      <section className="grid grid-cols-1 gap-3.5 sm:gap-5 lg:grid-cols-12 lg:items-center">
+        <div className="space-y-3 sm:space-y-4 lg:col-span-5">
+          <h1 className="font-serif text-[28px] font-semibold leading-[1.12] tracking-tight text-foreground sm:text-4xl lg:text-5xl">
             {t('Your Daily Skin Check.', 'Votre Bilan Beauté.')}
           </h1>
           <p className="hidden lg:block text-base leading-relaxed text-muted-foreground">
