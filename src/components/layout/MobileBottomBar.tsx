@@ -49,7 +49,7 @@ export function MobileBottomBar() {
     <div className="pointer-events-none fixed bottom-0 left-0 right-0 z-40 px-4 pb-2.5 md:hidden">
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 items-center rounded-full border border-border bg-card/95 px-2 py-1.5 shadow-lg backdrop-blur-md"
+        className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 items-center rounded-full border border-border bg-card/95 px-2 py-2.5 shadow-lg backdrop-blur-md"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon
@@ -57,7 +57,7 @@ export function MobileBottomBar() {
             <Link
               key={tab.to}
               to={tab.to}
-              className="flex flex-col items-center justify-center gap-0.5 text-[10px] transition-all"
+              className="flex flex-col items-center justify-center gap-1 text-[10px] transition-all"
             >
               <span
                 className={cn(
